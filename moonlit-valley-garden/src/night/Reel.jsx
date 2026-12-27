@@ -131,18 +131,64 @@ export function ReelCamera() {
   return null
 }
 
+/** 4-chapter romantic proposal sequence leading right up to the firefly "for you" finale */
+const SCENES = [
+  {
+    t0: 0.15, t1: 4.75,
+    eyebrow: 'POV',
+    main: ['couldn’t give you flowers', 'in real life…'],
+    sub: ['so I coded you a garden', 'that never wilts'],
+  },
+  {
+    t0: 5.15, t1: 8.75,
+    eyebrow: 'EVERY PETAL',
+    main: ['reminds me of the way', 'you light up my world'],
+    sub: ['soft, rare, and impossible', 'not to fall for'],
+  },
+  {
+    t0: 9.15, t1: 12.35,
+    eyebrow: 'EVEN WHEN NIGHT FALLS',
+    main: ['every bloom still glows', 'just for you…'],
+    sub: ['the way my heart', 'always stays yours'],
+  },
+  {
+    t0: 12.75, t1: 15.65,
+    eyebrow: 'ONE QUESTION',
+    main: ['will you be mine', 'through every season?'],
+    sub: ['today, tomorrow,', 'and always ♡'],
+  },
+]
+
 /** titles for the reel (DOM, over the canvas) */
 export function ReelOverlay() {
-  const sh = '0 2px 22px rgba(60,20,0,.45), 0 1px 3px rgba(0,0,0,.25)'
+  const sh = '0 2px 22px rgba(45,14,0,.52), 0 1px 4px rgba(0,0,0,.38)'
   return (
     <div id="reel-ov" style={{ position: 'fixed', left: 0, right: 0, top: 0, height: CODE ? SCENE_H : '100dvh', overflow: 'hidden', pointerEvents: 'none', color: '#fff', textAlign: 'center' }}>
       <div id="r-clock" style={{ position: 'absolute', top: 'calc(env(safe-area-inset-top, 0px) + 28px)', left: 0, right: 0, font: '600 clamp(12px, 3.4vw, 15px) Manrope', letterSpacing: 4, opacity: 0, textShadow: '0 1px 8px rgba(0,0,0,.4)' }} />
-      <div id="r-shade" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '48vh', maxHeight: 520, background: 'linear-gradient(rgba(45,18,4,.42), rgba(45,18,4,.18) 55%, transparent)', opacity: 0 }} />
-      <div id="r-title" style={{ position: 'absolute', top: 'calc(env(safe-area-inset-top, 0px) + 10vh)', left: 22, right: 22, textShadow: sh, opacity: 0 }}>
-        <div style={{ font: '600 clamp(11px, 3.1vw, 15px) Manrope', letterSpacing: 5, opacity: 0.9, marginBottom: 12 }}>POV</div>
-        <div style={{ font: '600 clamp(28px, 7.6vw, 44px)/1.08 "Cormorant Garamond"' }}>couldn’t give you flowers<br />in real life…</div>
-        <div style={{ font: 'italic 500 clamp(19px, 5.2vw, 29px)/1.2 "Cormorant Garamond"', marginTop: 12 }}>so I coded you a garden<br />that never wilts</div>
-      </div>
+      <div id="r-shade" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '48vh', maxHeight: 520, background: 'linear-gradient(rgba(18,8,22,.46), rgba(18,8,22,.20) 55%, transparent)', opacity: 0 }} />
+      {SCENES.map((sc, i) => (
+        <div
+          key={i}
+          id={`r-scene-${i}`}
+          style={{
+            position: 'absolute',
+            top: 'calc(env(safe-area-inset-top, 0px) + 10.5vh)',
+            left: 22,
+            right: 22,
+            textShadow: sh,
+            opacity: 0,
+            willChange: 'opacity, transform',
+          }}
+        >
+          <div style={{ font: '600 clamp(11px, 3.1vw, 15px) Manrope', letterSpacing: 5, opacity: 0.9, marginBottom: 12 }}>{sc.eyebrow}</div>
+          <div style={{ font: '600 clamp(27px, 7.4vw, 44px)/1.08 "Cormorant Garamond"' }}>
+            {sc.main[0]}<br />{sc.main[1]}
+          </div>
+          <div style={{ font: 'italic 500 clamp(19px, 5.1vw, 29px)/1.2 "Cormorant Garamond"', marginTop: 12, opacity: 0.95 }}>
+            {sc.sub[0]}<br />{sc.sub[1]}
+          </div>
+        </div>
+      ))}
     </div>
   )
 }
@@ -152,6 +198,20 @@ export function updateOverlay(t) {
   if (!$('r-clock')) return
   const mins = 17 * 60 + 40 + Math.round(sm(0, DUR, t) * 230)          // 17:40 -> 21:30
   $('r-clock').textContent = `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}  ${t < 10 ? '☀' : '☾'}`
-  $('r-clock').style.opacity = sm(5, 6, t) * 0.85 * (1 - sm(15.5, 16.5, t))
-  $('r-title').style.opacity = $('r-shade').style.opacity = sm(0.05, 0.45, t) * (1 - sm(5.2, 6.0, t))
+  $('r-clock').style.opacity = sm(15.6, 16.5, t) * 0.85
+  let maxOp = 0
+  for (let i = 0; i < SCENES.length; i++) {
+    const sc = SCENES[i], el = $(`r-scene-${i}`)
+    if (!el) continue
+    const fin = sm(sc.t0, sc.t0 + 0.55, t)
+    const fout = 1 - sm(sc.t1 - 0.55, sc.t1, t)
+    const op = fin * fout
+    if (op > maxOp) maxOp = op
+    el.style.opacity = op
+    if (op > 0.001) {
+      const y = (1 - fin) * 14 - (1 - fout) * 10
+      el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`
+    }
+  }
+  $('r-shade').style.opacity = maxOp
 }
