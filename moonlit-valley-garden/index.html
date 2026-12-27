@@ -4,9 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Moonlit Valley Garden · @abdulla_trzz</title>
+    <style>
+      html, body { margin: 0; background: #05060b; color: #fff; font-family: system-ui, sans-serif; }
+      #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #05060b; z-index: 1; }
+      #boot .sp { width: 30px; height: 30px; border-radius: 50%; border: 3px solid rgba(255,255,255,.14); border-top-color: #f472b6; animation: s .75s linear infinite; }
+      #boot span { font: 500 13px ui-monospace, monospace; color: rgba(255,255,255,.65); letter-spacing: .04em; }
+      @keyframes s { to { transform: rotate(360deg); } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div id="boot"><div class="sp"></div><span>Loading Moonlit Valley…</span></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -19,7 +19,7 @@ const KINDS = [
 
 /** night garden flowers anchored on curved 3D green stems so every bloom grows naturally from the meadow */
 export default function NightFlowers({ count = 520, from = 0.185, to = 0.4 }) {
-  const tex = useLoader(THREE.TextureLoader, './night/night-atlas.png')
+  const tex = useLoader(THREE.TextureLoader, './night/night-atlas.webp')
   const { flowers, stems } = useMemo(() => {
     tex.colorSpace = THREE.SRGBColorSpace
     tex.anisotropy = 8
