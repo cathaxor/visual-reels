@@ -30,8 +30,9 @@ export default function RealGrass({ blades = 200000, from = 0.12, to = 0.32, wid
         const ang = R() * Math.PI * 2, rr = Math.sqrt(R()) * 0.07
         const x = tx + Math.cos(ang) * rr, z = tz + Math.sin(ang) * rr
         const h = tuftH * (0.55 + R() * 0.6) * (R() < 0.04 ? 1.6 : 1)      // a few seed stalks stand taller
+        const wScale = blades < 80000 ? 1.45 : 1.0
         aRoot.set([x, heightAt(x, z) - 0.01, z, ang + (R() - 0.5) * 0.9], n * 4)
-        aShape.set([h, 0.006 + R() * 0.009, 0.15 + R() * 0.55, kind < 0.12 ? 3.5 + R() * 0.5 : Math.floor(kind * 3.4) + R() * 0.6], n * 4)
+        aShape.set([h, (0.006 + R() * 0.009) * wScale, 0.15 + R() * 0.55, kind < 0.12 ? 3.5 + R() * 0.5 : Math.floor(kind * 3.4) + R() * 0.6], n * 4)
       }
     }
     g.setAttribute('aRoot', new THREE.InstancedBufferAttribute(aRoot, 4))

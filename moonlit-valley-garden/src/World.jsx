@@ -21,9 +21,10 @@ import { ReelDriver, ReelCamera, updateOverlay } from './night/Reel'
 import * as THREE from 'three'
 
 const QUALITY = {
-  low: { flowers: 0.45, grass: 60000, sprites: 160000, leaves: 90000, butterflies: 14, shadows: 1024, dof: false },
-  medium: { flowers: 0.7, grass: 100000, sprites: 260000, leaves: 160000, butterflies: 18, shadows: 2048, dof: false },
-  high: { flowers: 1, grass: 140000, sprites: 380000, leaves: 240000, butterflies: 24, shadows: 2048, dof: true },
+  mobile: { flowers: 0.4, grass: 26000, realGrass: 55000, sprites: 80000, leaves: 45000, dayNight: 560, nightFlowers: 300, butterflies: 12, shadows: 0, dof: false },
+  low: { flowers: 0.45, grass: 60000, realGrass: 110000, sprites: 160000, leaves: 90000, dayNight: 750, nightFlowers: 400, butterflies: 14, shadows: 1024, dof: false },
+  medium: { flowers: 0.7, grass: 100000, realGrass: 150000, sprites: 260000, leaves: 160000, dayNight: 950, nightFlowers: 520, butterflies: 18, shadows: 2048, dof: false },
+  high: { flowers: 1, grass: 140000, realGrass: 200000, sprites: 380000, leaves: 240000, dayNight: 950, nightFlowers: 520, butterflies: 24, shadows: 2048, dof: true },
 }
 
 function Clock() {
@@ -54,8 +55,8 @@ function Sun({ mapSize }) {
   })
   return (
     <directionalLight
-      ref={light} intensity={2.3} color="#ffb877" castShadow
-      shadow-mapSize={[mapSize, mapSize]} shadow-bias={-0.0004} shadow-normalBias={0.02}
+      ref={light} intensity={2.3} color="#ffb877" castShadow={mapSize > 0}
+      shadow-mapSize={mapSize > 0 ? [mapSize, mapSize] : [512, 512]} shadow-bias={-0.0004} shadow-normalBias={0.02}
       shadow-camera-left={-14} shadow-camera-right={14} shadow-camera-top={14} shadow-camera-bottom={-14} shadow-camera-near={1} shadow-camera-far={90}
     />
   )
@@ -76,7 +77,7 @@ export default function World({ quality = 'high' }) {
       <Clouds />
       <Terrain />
       <Grass count={REEL ? Math.round(q.grass * 0.5) : q.grass} />
-      {REEL && !location.search.includes('nog') && <RealGrass />}
+      {REEL && !location.search.includes('nog') && <RealGrass blades={q.realGrass} />}
       <LeafSprites count={q.leaves} />
       <SpriteFlowers count={q.sprites} />
       {/* hand-built 3D species are now a supporting cast; the photo library leads */}
@@ -88,8 +89,8 @@ export default function World({ quality = 'high' }) {
       <DriftingPetals />
       <LightRays />
       {REEL ? <><ReelDriver /><ReelCamera /></> : <CameraDirector />}
-      {REEL && <DayNightFlowers />}
-      <NightFlowers />
+      {REEL && <DayNightFlowers count={q.dayNight + 36} />}
+      <NightFlowers count={q.nightFlowers} />
       <Fireflies />
       {REEL && <FireflyHearts />}
       {FX && <EffectComposer multisampling={0}>

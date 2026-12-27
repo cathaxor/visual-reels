@@ -80,18 +80,23 @@ export default function FireflyHearts({ text = 'for you' }) {
       const cx = cv.getContext('2d')
       cx.font = '220px "Great Vibes"'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.fillStyle = '#fff'
       cx.fillText(text, 700, 280)
-      const w = cx.measureText(text).width, scale = 2.9 / w
+      const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth <= 820
+      const isPortrait = window.innerHeight > window.innerWidth
+      const maxText = isMobile ? 3000 : MAX_TEXT
+      const w = cx.measureText(text).width, scale = (isPortrait ? 2.15 : 2.9) / w
       const img = cx.getImageData(0, 0, cv.width, cv.height).data
       const Rn = rng(2024), pts = []
-      for (let y = 0; y < cv.height; y += 3) for (let x = 0; x < cv.width; x += 3) if (img[(y * cv.width + x) * 4 + 3] > 140) pts.push([x + (Rn() - 0.5) * 1.8, y + (Rn() - 0.5) * 1.8])
-      while (pts.length > MAX_TEXT) pts.splice(Math.floor(Rn() * pts.length), 1)
+      const step = isMobile ? 4 : 3
+      for (let y = 0; y < cv.height; y += step) for (let x = 0; x < cv.width; x += step) if (img[(y * cv.width + x) * 4 + 3] > 140) pts.push([x + (Rn() - 0.5) * 1.8, y + (Rn() - 0.5) * 1.8])
+      while (pts.length > maxText) pts.splice(Math.floor(Rn() * pts.length), 1)
       const items = []     // [center, offset, kind, gatherStart, riseStart]
       for (const [x, y] of pts) {
         const off = new THREE.Vector3().addScaledVector(R, (x - 700) * scale).addScaledVector(U, -(y - 215) * scale)
         items.push([C, off, 0, 15.2 + ((x - 700 + w / 2) / w) * 1.9 + Rn() * 0.35, 99])     // written left to right
       }
+      const hSpread = isPortrait ? 0.65 : 1.0
       for (const [r, u, d, sz, ord] of HEARTS) {
-        const hc = E.clone().addScaledVector(F, d).addScaledVector(R, r).addScaledVector(U, CODE ? u * 0.78 : u)
+        const hc = E.clone().addScaledVector(F, d).addScaledVector(R, r * hSpread).addScaledVector(U, CODE ? u * 0.78 : u)
         const t0 = 13.2 + ord * 0.38
         for (let i = 0; i < HEART_PTS; i++) {
           const a = (i / HEART_PTS) * Math.PI * 2

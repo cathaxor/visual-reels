@@ -135,13 +135,13 @@ export function ReelCamera() {
 export function ReelOverlay() {
   const sh = '0 2px 22px rgba(60,20,0,.45), 0 1px 3px rgba(0,0,0,.25)'
   return (
-    <div id="reel-ov" style={{ position: 'fixed', left: 0, right: 0, top: 0, height: CODE ? SCENE_H : '100%', overflow: 'hidden', pointerEvents: 'none', color: '#fff', textAlign: 'center' }}>
-      <div id="r-clock" style={{ position: 'absolute', top: 60, left: 0, right: 0, font: '600 15px Manrope', letterSpacing: 5, opacity: 0, textShadow: '0 1px 8px rgba(0,0,0,.4)' }} />
-      <div id="r-shade" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 520, background: 'linear-gradient(rgba(45,18,4,.42), rgba(45,18,4,.18) 55%, transparent)', opacity: 0 }} />
-      <div id="r-title" style={{ position: 'absolute', top: 138, left: 36, right: 36, textShadow: sh, opacity: 0 }}>
-        <div style={{ font: '600 15px Manrope', letterSpacing: 6, opacity: 0.9, marginBottom: 14 }}>POV</div>
-        <div style={{ font: '600 44px/1.08 "Cormorant Garamond"' }}>couldn’t give you flowers<br />in real life…</div>
-        <div style={{ font: 'italic 500 29px/1.18 "Cormorant Garamond"', marginTop: 14 }}>so I coded you a garden<br />that never wilts</div>
+    <div id="reel-ov" style={{ position: 'fixed', left: 0, right: 0, top: 0, height: CODE ? SCENE_H : '100dvh', overflow: 'hidden', pointerEvents: 'none', color: '#fff', textAlign: 'center' }}>
+      <div id="r-clock" style={{ position: 'absolute', top: 'calc(env(safe-area-inset-top, 0px) + 28px)', left: 0, right: 0, font: '600 clamp(12px, 3.4vw, 15px) Manrope', letterSpacing: 4, opacity: 0, textShadow: '0 1px 8px rgba(0,0,0,.4)' }} />
+      <div id="r-shade" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '48vh', maxHeight: 520, background: 'linear-gradient(rgba(45,18,4,.42), rgba(45,18,4,.18) 55%, transparent)', opacity: 0 }} />
+      <div id="r-title" style={{ position: 'absolute', top: 'calc(env(safe-area-inset-top, 0px) + 10vh)', left: 22, right: 22, textShadow: sh, opacity: 0 }}>
+        <div style={{ font: '600 clamp(11px, 3.1vw, 15px) Manrope', letterSpacing: 5, opacity: 0.9, marginBottom: 12 }}>POV</div>
+        <div style={{ font: '600 clamp(28px, 7.6vw, 44px)/1.08 "Cormorant Garamond"' }}>couldn’t give you flowers<br />in real life…</div>
+        <div style={{ font: 'italic 500 clamp(19px, 5.2vw, 29px)/1.2 "Cormorant Garamond"', marginTop: 12 }}>so I coded you a garden<br />that never wilts</div>
       </div>
     </div>
   )
