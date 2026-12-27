@@ -1,0 +1,10 @@
+{
+  "name": "melody-rose-strings",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pull a string, wake the rose. Made @abdulla_trzz",
+  "scripts": {
+    "start": "npx --yes serve -l 5173 ."
+  },
+  "author": "@abdulla_trzz"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "golden-comet-particles",
+  "version": "1.0.0",
+  "description": "190,000 golden particles launched from a falling comet to assemble any uploaded image or emblem. @abdulla_trzz",
+  "scripts": {
+    "start": "npx --yes serve -l 5173 ."
+  },
+  "author": "@abdulla_trzz"
+}

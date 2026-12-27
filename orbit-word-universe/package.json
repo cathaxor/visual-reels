@@ -1,0 +1,9 @@
+{
+  "name": "orbit-word-universe",
+  "private": true,
+  "description": "A tiny universe where every dot of the orbits is \"I miss you\". @abdulla_trzz",
+  "scripts": {
+    "start": "npx --yes serve -l 5173 ."
+  },
+  "author": "@abdulla_trzz"
+}

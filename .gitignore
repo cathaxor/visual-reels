@@ -1,0 +1,11 @@
+node_modules/
+dist-single/
+__pycache__/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.mp4
+*.pdf
+stills/
+abdullah-beats/src/

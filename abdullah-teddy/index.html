@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abdullah Forgive Teddy · @abdulla_trzz</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #06040b; color: #f6f0ff;
+      font-family: ui-monospace, 'JetBrains Mono', Consolas, monospace;
+      display: flex; align-items: center; justify-content: center;
+    }
+    canvas {
+      display: block;
+      max-width: 100vw; max-height: 100vh;
+      width: min(100vw, 100vh); height: min(100vw, 100vh);
+      border-radius: 14px;
+      box-shadow: 0 20px 80px rgba(139, 92, 246, 0.22);
+    }
+    .hud-top {
+      position: fixed; top: 14px; left: 16px; right: 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; pointer-events: none; z-index: 10;
+    }
+    .phase-pill {
+      pointer-events: auto;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(18, 12, 32, 0.78);
+      border: 1px solid rgba(217, 196, 255, 0.24);
+      font-size: 12px; color: #e2d4ff;
+      backdrop-filter: blur(8px);
+    }
+    .controls {
+      pointer-events: auto;
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    }
+    .btn, .name-input {
+      background: rgba(20, 14, 36, 0.82);
+      border: 1px solid rgba(217, 196, 255, 0.28);
+      color: #f6f0ff; border-radius: 999px;
+      padding: 6px 12px; font: 12px inherit;
+      backdrop-filter: blur(8px);
+      outline: none;
+    }
+    .btn { cursor: pointer; transition: all 0.16s ease; }
+    .btn:hover { background: rgba(167, 139, 250, 0.28); border-color: rgba(244, 114, 182, 0.65); }
+    .btn.on { background: linear-gradient(135deg, #c084fc, #f472b6); color: #090512; border-color: transparent; font-weight: 700; }
+    .name-input { width: 128px; text-align: center; }
+    #credit {
+      position: fixed; bottom: 14px; right: 18px; z-index: 10;
+      font: 500 12px/1.2 system-ui, -apple-system, sans-serif;
+      color: rgba(240, 226, 255, 0.62); letter-spacing: 0.04em;
+      pointer-events: none; text-shadow: 0 1px 6px rgba(0,0,0,0.7);
+    }
+  </style>
+</head>
+<body>
+  <div class="hud-top">
+    <div class="phase-pill" id="phasePill">✦ Letter · FOR YOU</div>
+    <div class="controls">
+      <input class="name-input" id="nameInput" type="text" value="FOR YOU" maxlength="14" title="Change letter title" />
+      <button class="btn" id="musicBtn" type="button">♪ Play Music</button>
+      <button class="btn" id="replayBtn" type="button">↺ Replay</button>
+      <button class="btn" id="saveBtn" type="button">📷 Save</button>
+    </div>
+  </div>
+  <canvas id="c" width="900" height="900"></canvas>
+  <div id="credit">@abdulla_trzz</div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const W = 900, H = 900;
+    const CW = 9, CH = 18;
+    const COLS = Math.floor(W / CW), ROWS = Math.floor(H / CH);
+
+    const SORRY = [
+      "I'm sorry", "amake khoma koro", "maaf kar do", "lo siento",
+      "je suis désolé", "es tut mir leid", "mi dispiace", "desculpa",
+      "przepraszam", "özür dilerim", "maafkan aku", "patawad",
+      "xin lỗi", "gomen nasai", "mianhae", "ana asif",
+      "pardon", "forgive me", "het spijt me", "@abdulla_trzz"
+    ];
+
+    let labelText = "FOR YOU";
+    let startMs = performance.now();
+    const TOTAL_DUR = 18.5;
+
+    const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+
+    // Build repeating rows of sorry phrases
+    const rowStrings = [];
+    for (let r = 0; r < ROWS; r++) {
+      let s = "";
+      let idx = (r * 3) % SORRY.length;
+      while (s.length < COLS + 40) {
+        s += SORRY[idx % SORRY.length] + "  ·  ";
+        idx++;
+      }
+      rowStrings.push(s);
+    }
+
+    // Offscreen masks for Envelope ("FOR YOU") and Teddy Bear + Heart
+    function buildEnvelopeCells(title) {
+      const off = document.createElement('canvas');
+      off.width = W; off.height = H;
+      const g = off.getContext('2d');
+      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+
+      // Envelope body
+      const ex = 150, ey = 250, ew = 600, eh = 390;
+      g.fillStyle = '#7a4cc2';
+      g.beginPath(); g.roundRect(ex, ey, ew, eh, 28); g.fill();
+
+      // Flap lines
+      g.strokeStyle = '#d9c4ff'; g.lineWidth = 10;
+      g.beginPath(); g.moveTo(ex + 14, ey + 18); g.lineTo(W / 2, ey + 215); g.lineTo(ex + ew - 14, ey + 18); g.stroke();
+      g.beginPath(); g.moveTo(ex + 18, ey + eh - 14); g.lineTo(ex + 220, ey + 210); g.stroke();
+      g.beginPath(); g.moveTo(ex + ew - 18, ey + eh - 14); g.lineTo(ex + ew - 220, ey + 210); g.stroke();
+
+      // Title banner
+      g.fillStyle = '#fff2e2';
+      g.font = '700 84px system-ui, -apple-system, sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(title.toUpperCase() || 'FOR YOU', W / 2, ey + eh - 95);
+
+      // Wax seal heart
+      drawHeartPath(g, W / 2, ey + 215, 28);
+      g.fillStyle = '#f696dc'; g.fill();
+
+      return sampleCells(off);
+    }
+
+    function drawHeartPath(g, cx, cy, s) {
+      g.beginPath();
+      g.moveTo(cx, cy + s * 0.9);
+      g.bezierCurveTo(cx - s * 1.4, cy + s * 0.1, cx - s * 1.2, cy - s * 0.95, cx, cy - s * 0.3);
+      g.bezierCurveTo(cx + s * 1.2, cy - s * 0.95, cx + s * 1.4, cy + s * 0.1, cx, cy + s * 0.9);
+      g.closePath();
+    }
+
+    function buildTeddyCells() {
+      const off = document.createElement('canvas');
+      off.width = W; off.height = H;
+      const g = off.getContext('2d');
+      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+
+      const circle = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+      const ellipse = (x, y, rx, ry, rot, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); g.fill(); };
+
+      // Ears
+      circle(305, 195, 74, '#a86f45'); circle(595, 195, 74, '#a86f45');
+      circle(308, 200, 42, '#e0ad7c'); circle(592, 200, 42, '#e0ad7c');
+
+      // Legs
+      ellipse(325, 725, 92, 76, -0.25, '#8c5834');
+      ellipse(575, 725, 92, 76, 0.25, '#8c5834');
+      ellipse(320, 735, 56, 46, -0.25, '#e8c49e');
+      ellipse(580, 735, 56, 46, 0.25, '#e8c49e');
+
+      // Body
+      ellipse(450, 565, 175, 195, 0, '#a86f45');
+      ellipse(450, 580, 118, 130, 0, '#d9a473');
+
+      // Arms hugging inward
+      ellipse(275, 525, 68, 115, 0.45, '#966039');
+      ellipse(625, 525, 68, 115, -0.45, '#966039');
+
+      // Head
+      circle(450, 315, 152, '#b67b4f');
+      // Muzzle
+      ellipse(450, 362, 68, 52, 0, '#f2d6b3');
+      // Eyes
+      circle(395, 290, 15, '#1a0e08'); circle(505, 290, 15, '#1a0e08');
+      circle(390, 284, 5, '#ffffff');  circle(500, 284, 5, '#ffffff');
+      // Nose
+      ellipse(450, 344, 24, 16, 0, '#2a160c');
+      // Cheeks
+      circle(345, 342, 24, '#f49ac2'); circle(555, 342, 24, '#f49ac2');
+
+      // Heart held on belly
+      drawHeartPath(g, 450, 575, 108);
+      g.fillStyle = '#ff66b2'; g.fill();
+      drawHeartPath(g, 450, 565, 72);
+      g.fillStyle = '#ff99cc'; g.fill();
+
+      return sampleCells(off);
+    }
+
+    function sampleCells(off) {
+      const data = off.getContext('2d').getImageData(0, 0, W, H).data;
+      const cells = [];
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const px = Math.min(W - 1, Math.floor(c * CW + CW / 2));
+          const py = Math.min(H - 1, Math.floor(r * CH + CH / 2));
+          const i = (py * W + px) * 4;
+          const R = data[i], G = data[i + 1], B = data[i + 2];
+          if (R + G + B > 45) {
+            const isHeart = (R > 220 && B > 140 && G < 175);
+            cells.push({
+              r, c, x: c * CW, y: r * CH,
+              R, G, B, isHeart,
+              ch: rowStrings[r][c % rowStrings[r].length],
+              spark: ((r * 37 + c * 17) % 100) / 100
+            });
+          }
+        }
+      }
+      return cells;
+    }
+
+    let envCells = buildEnvelopeCells(labelText);
+    const teddyCells = buildTeddyCells();
+
+    // Pair cells for smooth unraveling thread transition
+    let pairs = [];
+    function rebuildPairs() {
+      const n = Math.max(envCells.length, teddyCells.length);
+      pairs = [];
+      for (let i = 0; i < n; i++) {
+        const a = envCells[i % envCells.length];
+        const b = teddyCells[i % teddyCells.length];
+        pairs.push({
+          ax: a.x, ay: a.y, aR: a.R, aG: a.G, aB: a.B,
+          bx: b.x, by: b.y, bR: b.R, bG: b.G, bB: b.B,
+          isHeart: b.isHeart,
+          ch: b.ch,
+          rowNorm: a.r / ROWS,
+          destNorm: (ROWS - b.r) / ROWS,
+          swirl: ((i * 73) % 100 - 50) * 3.8,
+          spark: b.spark
+        });
+      }
+    }
+    rebuildPairs();
+
+    // Ambient floating stardust
+    const stars = Array.from({ length: 70 }, (_, i) => ({
+      x: (i * 137.5) % W,
+      y: (i * 97.3) % H,
+      r: 0.8 + (i % 4) * 0.55,
+      sp: 0.3 + (i % 5) * 0.14,
+      ph: i * 1.1
+    }));
+
+    // ---------------- Web Audio Music Box Melody ----------------
+    let audioCtx = null, musicOn = false, noteTimer = null, noteStep = 0;
+    const MELODY = [
+      261.63, 329.63, 392.00, 523.25, 493.88, 392.00, 329.63, 392.00,
+      220.00, 261.63, 329.63, 440.00, 392.00, 329.63, 261.63, 329.63,
+      174.61, 220.00, 261.63, 349.23, 329.63, 261.63, 220.00, 261.63,
+      196.00, 246.94, 293.66, 392.00, 440.00, 392.00, 329.63, 293.66
+    ];
+
+    function playNote(freq) {
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
+      osc2.type = 'triangle'; osc2.frequency.setValueAtTime(freq * 2, now);
+      const g2 = audioCtx.createGain(); g2.gain.value = 0.14;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.11, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+      osc.connect(gain); osc2.connect(g2); g2.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now); osc2.start(now);
+      osc.stop(now + 1.45); osc2.stop(now + 1.45);
+    }
+
+    const musicBtn = document.getElementById('musicBtn');
+    function setMusic(on) {
+      musicOn = on;
+      musicBtn.classList.toggle('on', on);
+      musicBtn.textContent = on ? '♪ Music On' : '♪ Play Music';
+      if (on) {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        audioCtx.resume();
+        clearInterval(noteTimer);
+        playNote(MELODY[noteStep++ % MELODY.length]);
+        noteTimer = setInterval(() => playNote(MELODY[noteStep++ % MELODY.length]), 460);
+      } else {
+        clearInterval(noteTimer);
+      }
+    }
+    musicBtn.addEventListener('click', () => setMusic(!musicOn));
+
+    // Auto-start music smoothly on first interaction inside the canvas
+    canvas.addEventListener('pointerdown', () => { if (!musicOn) setMusic(true); }, { once: true });
+
+    document.getElementById('replayBtn').addEventListener('click', () => { startMs = performance.now(); });
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = 'abdullah-forgive-teddy.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+    document.getElementById('nameInput').addEventListener('input', e => {
+      labelText = e.target.value.trim() || 'FOR YOU';
+      envCells = buildEnvelopeCells(labelText);
+      rebuildPairs();
+      startMs = performance.now();
+    });
+    window.addEventListener('keydown', e => {
+      if (document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'r' || e.key === 'R') startMs = performance.now();
+      if (e.key === 'm' || e.key === 'M') setMusic(!musicOn);
+    });
+
+    const phasePill = document.getElementById('phasePill');
+
+    function frame(now) {
+      const t = ((now - startMs) / 1000) % TOTAL_DUR;
+
+      // Deep twilight backdrop
+      const bg = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, W * 0.65);
+      bg.addColorStop(0, '#160d29');
+      bg.addColorStop(1, '#06040b');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Drifting stars
+      for (const s of stars) {
+        const a = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2.2 + s.ph));
+        ctx.fillStyle = `rgba(225, 200, 255, ${a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, (s.y - t * 14 * s.sp + H) % H, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Faint drifting background sorry lines
+      ctx.font = '13px ui-monospace, Consolas, monospace';
+      ctx.fillStyle = 'rgba(180, 145, 235, 0.075)';
+      const drift = Math.floor(t * 16) % 260;
+      for (let r = 0; r < ROWS; r += 2) {
+        ctx.fillText(rowStrings[r], -drift + (r % 4) * 18, r * CH + 14);
+      }
+
+      // Phase label
+      if (t < 3.4) phasePill.textContent = `✉ Letter · ${labelText.toUpperCase()}`;
+      else if (t < 9.2) phasePill.textContent = '🧵 Unraveling & Knitting Teddy…';
+      else phasePill.textContent = '🧸 Teddy & Glowing Heart · Forgive Me';
+
+      ctx.font = '700 14px ui-monospace, Consolas, monospace';
+      const beat = 1 + 0.045 * Math.sin(t * 5.2) * ease((t - 8.5) / 1.5);
+
+      for (let i = 0; i < pairs.length; i++) {
+        const p = pairs[i];
+        // Unravel row by row starting at t=3.2..8.8
+        const delay = 3.2 + p.rowNorm * 2.2 + p.destNorm * 1.4;
+        const u = ease((t - delay) / 2.4);
+
+        // Curved thread path
+        const mx = (p.ax + p.bx) / 2 + Math.sin(u * Math.PI) * p.swirl;
+        const my = (p.ay + p.by) / 2 - Math.sin(u * Math.PI) * 95;
+        let x = (1 - u) * (1 - u) * p.ax + 2 * (1 - u) * u * mx + u * u * p.bx;
+        let y = (1 - u) * (1 - u) * p.ay + 2 * (1 - u) * u * my + u * u * p.by;
+
+        // Subtle heartbeat pulse on the teddy's heart once knitted
+        if (p.isHeart && u > 0.9) {
+          x = 450 + (x - 450) * beat;
+          y = 575 + (y - 575) * beat;
+        }
+
+        let R = Math.round(p.aR + (p.bR - p.aR) * u);
+        let G = Math.round(p.aG + (p.bG - p.aG) * u);
+        let B = Math.round(p.aB + (p.bB - p.aB) * u);
+
+        // Shimmering wave across knitted teddy
+        let glow = 1.0;
+        if (t > 9.0) {
+          const wave = Math.sin(t * 3.8 - p.spark * 8.0);
+          if (wave > 0.72) {
+            glow = 1.38;
+            R = Math.min(255, Math.round(R * glow + 40));
+            G = Math.min(255, Math.round(G * glow + 26));
+            B = Math.min(255, Math.round(B * glow + 45));
+          }
+        }
+        // Bright gold thread highlight while flying
+        if (u > 0.05 && u < 0.95) {
+          R = Math.min(255, R + 70);
+          G = Math.min(255, G + 45);
+          B = Math.min(255, B + 90);
+        }
+
+        ctx.fillStyle = `rgb(${R},${G},${B})`;
+        ctx.fillText(p.ch, x, y + 13);
+      }
+
+      // Soft bottom tagline once knitted
+      if (t > 10.2) {
+        const a = ease((t - 10.2) / 1.4);
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.font = '600 22px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = '#ffd6ee';
+        ctx.textAlign = 'center';
+        ctx.shadowColor = '#f472b6'; ctx.shadowBlur = 18;
+        ctx.fillText('“please forgive me”', W / 2, H - 46);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

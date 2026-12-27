@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abdullah Creative Code Studio · @abdulla_trzz</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05070e;
+      --bg-card: rgba(15, 18, 30, 0.82);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f6fc;
+      --muted: #98a2ba;
+      --accent: #f472b6;
+      --accent-2: #a78bfa;
+      --accent-3: #38bdf8;
+      --gold: #fbbf24;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .ambient {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(640px 440px at 12% 8%, rgba(167, 139, 250, 0.16), transparent 70%),
+        radial-gradient(560px 420px at 88% 15%, rgba(244, 114, 182, 0.14), transparent 70%),
+        radial-gradient(520px 440px at 50% 94%, rgba(56, 189, 248, 0.11), transparent 70%);
+    }
+
+    .shell {
+      position: relative; z-index: 1;
+      max-width: 1340px; margin: 0 auto;
+      padding: 26px 22px 72px;
+    }
+
+    /* Top Nav */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap;
+      padding-bottom: 22px; border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+
+    .brand-logo {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: linear-gradient(135deg, #fbbf24, #f472b6 50%, #818cf8);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 20px; color: #05070e;
+      box-shadow: 0 8px 28px rgba(244, 114, 182, 0.32);
+    }
+
+    .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { font-size: 13px; color: var(--muted); }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .pill-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 15px; border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text); text-decoration: none;
+      font: 500 13px inherit; cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill-link:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.28); transform: translateY(-1px); }
+
+    .pill-primary {
+      background: linear-gradient(135deg, #f472b6, #a78bfa);
+      color: #07080d; border: none; font-weight: 700;
+      box-shadow: 0 6px 24px rgba(244, 114, 182, 0.28);
+    }
+
+    .pill-primary:hover { filter: brightness(1.08); }
+
+    /* Hero */
+    .hero {
+      padding: 34px 0 26px;
+      display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end;
+    }
+
+    @media (max-width: 840px) { .hero { grid-template-columns: 1fr; } }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 14px;
+    }
+
+    .hero h2 {
+      font-size: clamp(28px, 4.3vw, 46px);
+      line-height: 1.08; letter-spacing: -0.03em; font-weight: 700; margin-bottom: 12px;
+    }
+
+    .hero h2 span {
+      background: linear-gradient(90deg, #fbbf24, #f472b6, #818cf8, #38bdf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub { color: var(--muted); max-width: 680px; font-size: 15px; line-height: 1.6; }
+
+    .stats { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .stat-box {
+      padding: 12px 18px; border-radius: 14px;
+      background: var(--bg-card); border: 1px solid var(--border); min-width: 118px;
+    }
+
+    .stat-box strong { display: block; font-size: 22px; font-weight: 700; }
+    .stat-box span { font-size: 12px; color: var(--muted); }
+
+    /* Controls */
+    .controls {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; margin-bottom: 24px;
+    }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .tab-btn {
+      padding: 8px 15px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.03);
+      color: var(--muted); font: 500 13px inherit; cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .tab-btn.active { background: var(--text); color: #05070e; border-color: var(--text); font-weight: 700; }
+
+    .search-wrap { position: relative; min-width: 240px; flex: 0 1 320px; }
+
+    .search-wrap input {
+      width: 100%; padding: 10px 14px 10px 38px; border-radius: 12px;
+      border: 1px solid var(--border-strong); background: rgba(15, 18, 30, 0.92);
+      color: var(--text); font: 13.5px inherit; outline: none; transition: border-color 0.2s;
+    }
+
+    .search-wrap input:focus { border-color: var(--accent-2); }
+    .search-wrap svg {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      width: 16px; height: 16px; stroke: var(--muted); fill: none;
+    }
+
+    /* Project Grid */
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 18px;
+    }
+
+    .card {
+      position: relative; display: flex; flex-direction: column;
+      border-radius: var(--radius); background: var(--bg-card);
+      border: 1px solid var(--border); overflow: hidden; cursor: pointer;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      backdrop-filter: blur(12px);
+    }
+
+    .card:hover {
+      transform: translateY(-4px); border-color: rgba(255, 255, 255, 0.24);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+    }
+
+    .card-banner {
+      height: 108px; padding: 15px 16px;
+      display: flex; align-items: flex-start; justify-content: space-between;
+      position: relative; overflow: hidden;
+    }
+
+    .card-banner::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 25%, rgba(15, 18, 30, 0.94) 100%);
+    }
+
+    .card-num {
+      position: relative; z-index: 1;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(5, 7, 14, 0.58); border: 1px solid rgba(255, 255, 255, 0.16); color: #fff;
+    }
+
+    .card-audio-tag {
+      position: relative; z-index: 1;
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+      padding: 3px 8px; border-radius: 999px;
+      background: rgba(251, 191, 36, 0.2); border: 1px solid rgba(251, 191, 36, 0.42);
+      color: #fde68a; margin-left: 6px;
+    }
+
+    .card-icon {
+      position: relative; z-index: 1; font-size: 36px; line-height: 1;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+    }
+
+    .card-body { padding: 14px 18px 18px; display: flex; flex-direction: column; flex: 1; gap: 7px; }
+    .card-title { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+    .card-folder { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent-3); opacity: 0.9; }
+    .card-desc { font-size: 13.5px; color: var(--muted); line-height: 1.5; flex: 1; }
+
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--border);
+    }
+
+    .stack-badge {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      padding: 4px 9px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); color: #d6dceb;
+    }
+
+    .play-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12.5px; font-weight: 600; color: #fff;
+      background: rgba(255, 255, 255, 0.1); padding: 6px 13px; border-radius: 999px;
+      transition: all 0.18s;
+    }
+
+    .card:hover .play-chip {
+      background: linear-gradient(135deg, #f472b6, #a78bfa); color: #05070e;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 13px;
+    }
+    .footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+    /* Universal Player Overlay */
+    .player-overlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: #04050a; display: none; flex-direction: column;
+    }
+    .player-overlay.open { display: flex; }
+
+    .player-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 9px 14px;
+      background: rgba(10, 12, 20, 0.96);
+      border-bottom: 1px solid var(--border-strong);
+      flex-wrap: wrap; z-index: 10;
+    }
+
+    .player-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .player-select {
+      appearance: none; background: #161b2c; color: var(--text);
+      border: 1px solid var(--border-strong); border-radius: 10px;
+      padding: 7px 30px 7px 12px; font: 600 13px inherit; cursor: pointer; outline: none;
+      background-image: linear-gradient(45deg, transparent 50%, #98a2ba 50%), linear-gradient(135deg, #98a2ba 50%, transparent 50%);
+      background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
+      background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+    }
+
+    .player-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .p-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 11px; border-radius: 9px;
+      border: 1px solid var(--border-strong); background: rgba(255, 255, 255, 0.05);
+      color: var(--text); font: 500 12.5px inherit; cursor: pointer; text-decoration: none;
+      transition: all 0.15s;
+    }
+
+    .p-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .p-btn.active { background: linear-gradient(135deg, #f472b6, #a78bfa); color: #05070e; border-color: transparent; font-weight: 700; }
+    .p-btn.music-on { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #05070e; border-color: transparent; font-weight: 700; }
+    .p-btn.danger:hover { background: #ef4444; border-color: #ef4444; }
+
+    /* Player Stage (Cinema vs 9:16 Reel Frame) */
+    .player-stage {
+      position: relative; flex: 1; background: #030408;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+
+    .stage-frame-wrap {
+      position: relative; width: 100%; height: 100%;
+      transition: all 0.25s ease; background: #000;
+    }
+
+    .player-stage.reel-mode {
+      background:
+        radial-gradient(500px 500px at 50% 50%, rgba(167, 139, 250, 0.18), transparent 72%),
+        #04050a;
+      padding: 16px;
+    }
+
+    .player-stage.reel-mode .stage-frame-wrap {
+      height: 100%;
+      width: auto;
+      aspect-ratio: 9 / 16;
+      max-width: 100%;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(244, 114, 182, 0.22);
+    }
+
+    .stage-frame-wrap iframe {
+      width: 100%; height: 100%; border: none; display: block; background: #000;
+    }
+
+    /* Fast Loading Shimmer Overlay */
+    .loader-overlay {
+      position: absolute; inset: 0; z-index: 8;
+      background: rgba(5, 7, 14, 0.88);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; pointer-events: none;
+      opacity: 0; transition: opacity 0.2s ease;
+    }
+    .loader-overlay.visible { opacity: 1; }
+    .spinner {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.14);
+      border-top-color: #f472b6;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Python CLI Panel */
+    .py-stage {
+      position: absolute; inset: 0; z-index: 6;
+      overflow-y: auto; display: none; align-items: center; justify-content: center;
+      padding: 28px 18px; background: #07080d;
+    }
+    .py-stage.visible { display: flex; }
+    .py-card {
+      max-width: 680px; width: 100%; border-radius: 20px;
+      background: rgba(16, 19, 30, 0.94); border: 1px solid var(--border-strong); padding: 28px;
+    }
+    .py-card h3 { font-size: 24px; margin: 10px 0 8px; }
+    .py-card p { color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+    .cmd-block {
+      background: #090b12; border: 1px solid var(--border-strong); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .cmd-block code { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #a5f3fc; word-break: break-all; }
+    .copy-btn {
+      flex-shrink: 0; padding: 5px 10px; border-radius: 7px;
+      border: 1px solid var(--border-strong); background: rgba(255, 255, 255, 0.08);
+      color: #fff; font: 12px inherit; cursor: pointer;
+    }
+
+    /* Quick Drawer Menu */
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px);
+      display: none; justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(440px, 94vw); height: 100%; background: #0d1019;
+      border-left: 1px solid var(--border-strong); display: flex; flex-direction: column;
+    }
+    .drawer-head {
+      padding: 18px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-list { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .drawer-item {
+      display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+      border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025); cursor: pointer; text-align: left;
+      color: var(--text); font-family: inherit; transition: all 0.15s;
+    }
+    .drawer-item:hover, .drawer-item.active {
+      background: rgba(167, 139, 250, 0.16); border-color: rgba(167, 139, 250, 0.45);
+    }
+    .drawer-item .d-ico { font-size: 24px; }
+    .drawer-item .d-name { font-size: 14px; font-weight: 600; display: block; }
+    .drawer-item .d-meta { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="ambient"></div>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">A</div>
+        <div>
+          <h1>Abdullah Creative Code Studio</h1>
+          <p>Universal Interactive Showcase · <strong>@abdulla_trzz</strong></p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="pill-link" id="openIndexBtn" type="button">☰ All 16 Projects</button>
+        <button class="pill-link pill-primary" id="playFirstBtn" type="button">▶ Launch Universal Player</button>
+        <a class="pill-link" href="https://github.com/abdulla_trzz" target="_blank" rel="noreferrer">@abdulla_trzz ↗</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="hero-eyebrow">✦ 16 Interactive Reels · 9:16 Reel Mode · Built-in Web Audio &amp; MP4 Sync</div>
+        <h2>One Universal Hub for <span>Every Visual &amp; Audio Reel</span></h2>
+        <p class="hero-sub">
+          All <strong>16 projects</strong> now play directly in your browser — complete with a <strong>9:16 Reel View</strong> frame toggle, built-in <strong>Studio Music</strong> synthesizer, and live <strong>MP3 / MP4 beat sync</strong>.
+        </p>
+      </div>
+      <div class="stats">
+        <div class="stat-box"><strong>16</strong><span>Total Projects</span></div>
+        <div class="stat-box"><strong>16 / 16</strong><span>Playable Live</span></div>
+        <div class="stat-box"><strong>9:16</strong><span>Reel View Ready</span></div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="tabs" id="categoryTabs">
+        <button class="tab-btn active" data-cat="all">All (16)</button>
+        <button class="tab-btn" data-cat="flowers">Flowers &amp; Nature</button>
+        <button class="tab-btn" data-cat="particles">Particles &amp; 3D</button>
+        <button class="tab-btn" data-cat="typography">Typography &amp; Portraits</button>
+        <button class="tab-btn" data-cat="audio">Audio &amp; Beats</button>
+      </div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input id="searchInput" type="search" placeholder="Search by name, folder, or feature..." />
+      </div>
+    </section>
+
+    <main class="grid" id="projectGrid"></main>
+
+    <footer class="footer">
+      <div>Universal Studio powered by <code>abdullah.py</code> · Shortcuts: <code>←</code> / <code>→</code> switch · <code>R</code> replay · <code>M</code> music · <code>V</code> Reel View · <code>Esc</code> close</div>
+      <div><a href="https://github.com/abdulla_trzz" target="_blank" rel="noreferrer">@abdulla_trzz</a></div>
+    </footer>
+  </div>
+
+  <!-- Universal Player Overlay -->
+  <div class="player-overlay" id="playerOverlay">
+    <div class="player-bar">
+      <div class="player-left">
+        <button class="p-btn" id="drawerFromPlayerBtn" type="button">☰ List</button>
+        <select class="player-select" id="playerSelect" aria-label="Choose project"></select>
+        <div id="modeButtons" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+      </div>
+      <div class="player-controls">
+        <button class="p-btn" id="reelViewBtn" type="button" title="Toggle 9:16 vertical Reel frame vs Cinema view">📱 Reel 9:16</button>
+        <button class="p-btn" id="studioMusicBtn" type="button" title="Toggle built-in ambient studio music">♪ Music</button>
+        <button class="p-btn" id="prevBtn" type="button">← Prev</button>
+        <button class="p-btn" id="nextBtn" type="button">Next →</button>
+        <button class="p-btn" id="restartBtn" type="button">↺ Replay</button>
+        <button class="p-btn" id="fullscreenBtn" type="button">⛶ Full</button>
+        <a class="p-btn" id="openTabLink" href="#" target="_blank" rel="noreferrer">↗ Tab</a>
+        <button class="p-btn danger" id="closePlayerBtn" type="button">✕ Close</button>
+      </div>
+    </div>
+    <div class="player-stage" id="playerStage">
+      <div class="stage-frame-wrap" id="stageFrameWrap">
+        <div class="loader-overlay" id="loaderOverlay">
+          <div class="spinner"></div>
+          <div style="font:500 13px 'JetBrains Mono',monospace;color:#c7d0e6;" id="loaderText">Loading reel…</div>
+        </div>
+        <iframe id="reelFrame" title="Abdullah Creative Code Player" allow="autoplay; fullscreen"></iframe>
+        <div class="py-stage" id="pyStage">
+          <div class="py-card" id="pyCard"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Index Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer">
+      <div class="drawer-head">
+        <div>
+          <strong style="font-size:16px;">All 16 Projects</strong>
+          <div style="font-size:12px;color:var(--muted);">Click any project to launch instantly</div>
+        </div>
+        <button class="p-btn" id="closeDrawerBtn" type="button">✕</button>
+      </div>
+      <div class="drawer-list" id="drawerList"></div>
+    </aside>
+  </div>
+
+  <script>
+    const PROJECTS = [
+      {
+        id: 'starlight-flower-garden',
+        num: '01',
+        name: 'Starlight Flower Garden',
+        icon: '🦋',
+        category: 'flowers',
+        stack: 'Three.js',
+        url: './starlight-flower-garden/',
+        gradient: 'linear-gradient(135deg, #312e81, #be185d)',
+        desc: 'Heart-shaped glowing night flower garden with fairy-light blossoms, flying butterflies, and live photo morphing.'
+      },
+      {
+        id: 'moonlit-valley-garden',
+        num: '02',
+        name: 'Moonlit Valley Garden',
+        icon: '🌙',
+        category: 'flowers',
+        stack: 'React Three Fiber',
+        url: './moonlit-valley-garden/dist/?reel&code&q=medium',
+        modes: [
+          { label: 'Reel + Code', url: './moonlit-valley-garden/dist/?reel&code&q=medium' },
+          { label: 'Reel Full', url: './moonlit-valley-garden/dist/?reel&q=medium' },
+          { label: 'Interactive', url: './moonlit-valley-garden/dist/?q=medium' },
+          { label: 'HD Quality', url: './moonlit-valley-garden/dist/?reel&code' }
+        ],
+        gradient: 'linear-gradient(135deg, #0f172a, #6d28d9 60%, #ec4899)',
+        desc: 'Golden hour transforms into a moonlit valley with 950 glowing twin flowers, grass fields, and firefly hearts.'
+      },
+      {
+        id: 'sakura-code-bloom',
+        num: '03',
+        name: 'Sakura Code Bloom',
+        icon: '🌸',
+        category: 'flowers',
+        stack: 'Three.js',
+        url: './sakura-code-bloom/',
+        modes: [
+          { label: 'Interactive 3D', url: './sakura-code-bloom/' },
+          { label: 'Code Reel View', url: './sakura-code-bloom/reel/' }
+        ],
+        gradient: 'linear-gradient(135deg, #831843, #f472b6)',
+        desc: 'A 3D cherry-blossom tree growing from a glowing green code skeleton into wood, pink blossoms, and falling petals.'
+      },
+      {
+        id: 'four-seasons-tree',
+        num: '04',
+        name: 'Four Seasons Tree',
+        icon: '🍁',
+        category: 'flowers',
+        stack: 'Three.js + GLSL',
+        url: './four-seasons-tree/',
+        gradient: 'linear-gradient(135deg, #065f46, #d97706 60%, #0284c7)',
+        desc: 'A living 3D tree where waves of light sweep across Spring sakura, Summer fireflies, Autumn leaves, and Winter snow.'
+      },
+      {
+        id: 'language-of-love-rose',
+        num: '05',
+        name: 'Language of Love Rose',
+        icon: '🌹',
+        category: 'flowers',
+        stack: 'R3F + GLSL',
+        url: './language-of-love-rose/language-of-love-rose.html',
+        gradient: 'linear-gradient(135deg, #7f1d1d, #e11d48)',
+        desc: 'A blooming 3D peony-rose composed of 23,000 "I love you" sentences in 117 languages above a glossy black mirror.'
+      },
+      {
+        id: 'crimson-rose-bouquet',
+        num: '06',
+        name: 'Crimson Rose Bouquet',
+        icon: '💐',
+        category: 'particles',
+        stack: 'R3F + GLSL',
+        url: './crimson-rose-bouquet/crimson-rose-bouquet.html',
+        gradient: 'linear-gradient(135deg, #4c0519, #be123c)',
+        desc: '36 crimson roses blooming simultaneously from tiny buds, crafted from 460,000 luminous shader particles.'
+      },
+      {
+        id: 'golden-bloom-mist',
+        num: '07',
+        name: 'Golden Bloom Mist',
+        icon: '✨',
+        category: 'flowers',
+        stack: 'Three.js',
+        url: './golden-bloom-mist/',
+        gradient: 'linear-gradient(135deg, #78350f, #f59e0b)',
+        desc: 'Procedural golden baby\'s breath blooming bottom-to-top in warm light with floating pollen and floor reflection.'
+      },
+      {
+        id: 'melody-rose-strings',
+        num: '08',
+        name: 'Melody Rose Strings',
+        icon: '🎸',
+        category: 'audio',
+        stack: 'Canvas + Web Audio',
+        hasOwnAudio: true,
+        url: './melody-rose-strings/',
+        gradient: 'linear-gradient(135deg, #450a0a, #9f1239)',
+        desc: 'A dry rose above musical word strings — pluck any string to play resonant chords and bloom the rose.'
+      },
+      {
+        id: 'particle-love-heart',
+        num: '09',
+        name: 'Particle Love Heart',
+        icon: '❤️',
+        category: 'particles',
+        stack: 'Three.js + GLSL',
+        url: './particle-love-heart/',
+        gradient: 'linear-gradient(135deg, #881337, #f43f5e)',
+        desc: '4,000 wireframe birds dissolve into 460,000 particles forming a 3D heart of 117 languages before turning to stardust.'
+      },
+      {
+        id: 'golden-comet-particles',
+        num: '10',
+        name: 'Golden Comet Particles',
+        icon: '☄️',
+        category: 'particles',
+        stack: 'Three.js',
+        url: './golden-comet-particles/',
+        gradient: 'linear-gradient(135deg, #713f12, #ea580c)',
+        desc: 'A falling golden comet ignites 190,000 luminous particles assembling a glowing emblem or any photo you upload.'
+      },
+      {
+        id: 'orbit-word-universe',
+        num: '11',
+        name: 'Orbit Word Universe',
+        icon: '🌌',
+        category: 'particles',
+        stack: 'Three.js',
+        url: './orbit-word-universe/',
+        gradient: 'linear-gradient(135deg, #1e1b4b, #0284c7)',
+        desc: 'A celestial 3D solar system where every orbital dot is a glowing word flying into shimmering rings around the sun.'
+      },
+      {
+        id: 'festive-word-tree',
+        num: '12',
+        name: 'Festive Word Tree',
+        icon: '🎄',
+        category: 'typography',
+        stack: 'Three.js',
+        url: './festive-word-tree/',
+        gradient: 'linear-gradient(135deg, #14532d, #0f766e)',
+        desc: 'A sparkling 3D tree written entirely from multilingual holiday sentences bent along branches with snow and lights.'
+      },
+      {
+        id: 'love-script-portrait',
+        num: '13',
+        name: 'Love Script Portrait',
+        icon: '🤍',
+        category: 'typography',
+        stack: 'Canvas 2D',
+        url: './love-script-portrait/',
+        gradient: 'linear-gradient(135deg, #334155, #6366f1)',
+        desc: 'Rewrites any portrait in glowing multilingual typography — move your cursor to reveal color and floating text.'
+      },
+      {
+        id: 'apology-text-portrait',
+        num: '14',
+        name: 'Apology Text Portrait',
+        icon: '💌',
+        category: 'typography',
+        stack: 'Canvas 2D',
+        url: './apology-text-portrait/',
+        gradient: 'linear-gradient(135deg, #3b0764, #be123c)',
+        desc: 'Monochrome portrait made of apology phrases in many languages that glow crimson, gain color, and float on hover.'
+      },
+      {
+        id: 'abdullah-teddy',
+        num: '15',
+        name: 'Abdullah Forgive Teddy',
+        icon: '🧸',
+        category: 'audio',
+        stack: 'Live Canvas + Music',
+        hasOwnAudio: true,
+        url: './abdullah-teddy/',
+        modes: [
+          { label: 'Live + Music', url: './abdullah-teddy/' },
+          { label: '🐍 Python CLI', python: true }
+        ],
+        gradient: 'linear-gradient(135deg, #4c1d95, #db2777)',
+        desc: 'A "FOR YOU" letter made of multilingual sorrys that unravels into a glowing teddy holding a heart — with live music box audio & custom name.',
+        pyCommands: [
+          { label: 'Install Pygame + NumPy', cmd: 'pip install pygame numpy' },
+          { label: 'Launch desktop Python window', cmd: 'python abdullah.py --teddy' }
+        ]
+      },
+      {
+        id: 'abdullah-beats',
+        num: '16',
+        name: 'Abdullah Beats & Code',
+        icon: '🎵',
+        category: 'audio',
+        stack: 'Live Beat + MP3/MP4',
+        hasOwnAudio: true,
+        url: './abdullah-beats/',
+        modes: [
+          { label: 'Live Audio / MP4', url: './abdullah-beats/' },
+          { label: '🐍 Python CLI', python: true }
+        ],
+        gradient: 'linear-gradient(135deg, #7c2d12, #ca8a04)',
+        desc: 'Live 124 BPM beat-synced synth, 24-ray golden halo, 1,400 embers, terminal code & drag-and-drop MP3/MP4 audio-video sync.',
+        pyCommands: [
+          { label: 'Install Python video/audio deps', cmd: 'pip install numpy opencv-python pillow imageio-ffmpeg scipy' },
+          { label: 'Render Abdullah Beats MP4', cmd: 'python abdullah.py --beats --render abdullah_beats.mp4' },
+          { label: 'Render Abdullah Code MP4', cmd: 'python abdullah.py --code --render abdullah_code.mp4' },
+          { label: 'Generate Abdullah Audio WAV', cmd: 'python abdullah.py --audio abdullah_audio.wav' }
+        ]
+      }
+    ];
+
+    let activeCategory = 'all';
+    let searchTerm = '';
+    let currentIndex = 0;
+    let reelMode = false;
+
+    const gridEl = document.getElementById('projectGrid');
+    const drawerListEl = document.getElementById('drawerList');
+    const playerOverlay = document.getElementById('playerOverlay');
+    const playerSelect = document.getElementById('playerSelect');
+    const modeButtons = document.getElementById('modeButtons');
+    const playerStage = document.getElementById('playerStage');
+    const reelFrame = document.getElementById('reelFrame');
+    const loaderOverlay = document.getElementById('loaderOverlay');
+    const loaderText = document.getElementById('loaderText');
+    const pyStage = document.getElementById('pyStage');
+    const pyCard = document.getElementById('pyCard');
+    const openTabLink = document.getElementById('openTabLink');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const reelViewBtn = document.getElementById('reelViewBtn');
+    const studioMusicBtn = document.getElementById('studioMusicBtn');
+
+    // ---------------- Built-in Studio Ambient Web Audio Engine ----------------
+    let sCtx = null, sMusicOn = false, sTimer = null, sStep = 0;
+    const AMBIENT_CHORDS = [
+      [220.00, 261.63, 329.63, 392.00], // Am7
+      [174.61, 220.00, 261.63, 329.63], // Fmaj7
+      [130.81, 196.00, 246.94, 329.63], // Cmaj7
+      [196.00, 246.94, 293.66, 392.00]  // G6
+    ];
+
+    function playAmbientNote() {
+      if (!sCtx || sCtx.state !== 'running') return;
+      const now = sCtx.currentTime;
+      const chord = AMBIENT_CHORDS[Math.floor(sStep / 4) % AMBIENT_CHORDS.length];
+      const freq = chord[sStep % 4] * (sStep % 8 === 7 ? 2 : 1);
+      const osc = sCtx.createOscillator();
+      const filt = sCtx.createBiquadFilter();
+      const g = sCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      filt.type = 'lowpass'; filt.frequency.value = 1400;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.075, now + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+      osc.connect(filt); filt.connect(g); g.connect(sCtx.destination);
+      osc.start(now); osc.stop(now + 2.25);
+      sStep++;
+    }
+
+    function setStudioMusic(on) {
+      sMusicOn = on;
+      studioMusicBtn.classList.toggle('music-on', on);
+      studioMusicBtn.textContent = on ? '♪ Music On' : '♪ Music';
+      if (on) {
+        if (!sCtx) sCtx = new (window.AudioContext || window.webkitAudioContext)();
+        sCtx.resume();
+        clearInterval(sTimer);
+        playAmbientNote();
+        sTimer = setInterval(playAmbientNote, 620);
+      } else {
+        clearInterval(sTimer);
+      }
+    }
+    studioMusicBtn.addEventListener('click', () => setStudioMusic(!sMusicOn));
+
+    // ---------------- Reel 9:16 Mode Toggle ----------------
+    function setReelMode(on) {
+      reelMode = on;
+      playerStage.classList.toggle('reel-mode', on);
+      reelViewBtn.classList.toggle('active', on);
+      reelViewBtn.textContent = on ? '🖥 Cinema' : '📱 Reel 9:16';
+    }
+    reelViewBtn.addEventListener('click', () => setReelMode(!reelMode));
+
+    // ---------------- Populate Grid, Select & Drawer ----------------
+    function populateSelectAndDrawer() {
+      playerSelect.innerHTML = '';
+      drawerListEl.innerHTML = '';
+      PROJECTS.forEach((p, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${p.num} · ${p.icon} ${p.name}`;
+        playerSelect.appendChild(opt);
+
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'drawer-item';
+        item.dataset.idx = idx;
+        item.innerHTML = `
+          <span class="d-ico">${p.icon}</span>
+          <span>
+            <span class="d-name">${p.num}. ${p.name}</span>
+            <span class="d-meta">${p.stack} · ${p.desc}</span>
+          </span>
+        `;
+        item.addEventListener('click', () => { closeDrawer(); openPlayer(idx); });
+        drawerListEl.appendChild(item);
+      });
+    }
+
+    function renderGrid() {
+      const q = searchTerm.trim().toLowerCase();
+      const filtered = PROJECTS.filter(p => {
+        const catOk = activeCategory === 'all' || p.category === activeCategory;
+        const searchOk = !q ||
+          p.name.toLowerCase().includes(q) ||
+          p.id.toLowerCase().includes(q) ||
+          p.stack.toLowerCase().includes(q) ||
+          p.desc.toLowerCase().includes(q);
+        return catOk && searchOk;
+      });
+
+      gridEl.innerHTML = '';
+      if (!filtered.length) {
+        gridEl.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;padding:36px 0;text-align:center;">No matching projects found.</p>';
+        return;
+      }
+
+      filtered.forEach(p => {
+        const realIdx = PROJECTS.indexOf(p);
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-banner" style="background:${p.gradient};">
+            <div style="display:flex;align-items:center;">
+              <span class="card-num">#${p.num}</span>
+              ${p.hasOwnAudio ? '<span class="card-audio-tag">♪ Audio</span>' : ''}
+            </div>
+            <span class="card-icon">${p.icon}</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">${p.name}</h3>
+            <div class="card-folder">${p.id}/</div>
+            <p class="card-desc">${p.desc}</p>
+            <div class="card-footer">
+              <span class="stack-badge">${p.stack}</span>
+              <span class="play-chip">▶ Play Live</span>
+            </div>
+          </div>
+        `;
+        card.addEventListener('click', () => openPlayer(realIdx));
+        gridEl.appendChild(card);
+      });
+    }
+
+    reelFrame.addEventListener('load', () => {
+      loaderOverlay.classList.remove('visible');
+    });
+
+    function loadWebUrl(url, title) {
+      pyStage.classList.remove('visible');
+      reelFrame.style.display = 'block';
+      loaderText.textContent = `Loading ${title}…`;
+      loaderOverlay.classList.add('visible');
+      reelFrame.src = url;
+      openTabLink.style.display = 'inline-flex';
+      openTabLink.href = url;
+      // Fallback hide loader in case iframe load already fired
+      setTimeout(() => loaderOverlay.classList.remove('visible'), 1800);
+    }
+
+    function showPythonCli(p) {
+      reelFrame.src = 'about:blank';
+      reelFrame.style.display = 'none';
+      loaderOverlay.classList.remove('visible');
+      openTabLink.style.display = 'none';
+      pyStage.classList.add('visible');
+      const cmdsHtml = (p.pyCommands || []).map(c => `
+        <div style="font-size:12px;color:var(--muted);margin:10px 0 4px;">${c.label}</div>
+        <div class="cmd-block">
+          <code>${c.cmd}</code>
+          <button class="copy-btn" type="button" data-cmd="${c.cmd.replace(/"/g, '&quot;')}">Copy</button>
+        </div>
+      `).join('');
+      pyCard.innerHTML = `
+        <div style="font-size:34px;">${p.icon}</div>
+        <h3>${p.name} — Python CLI</h3>
+        <p>${p.desc}</p>
+        ${cmdsHtml}
+        <div style="margin-top:16px;font-size:12px;color:var(--muted);"><strong style="color:var(--accent);">@abdulla_trzz</strong></div>
+      `;
+      pyCard.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(btn.dataset.cmd); btn.textContent = 'Copied ✓'; setTimeout(() => btn.textContent = 'Copy', 1400); } catch {}
+        });
+      });
+    }
+
+    function openPlayer(idx) {
+      currentIndex = (idx + PROJECTS.length) % PROJECTS.length;
+      const p = PROJECTS[currentIndex];
+      playerOverlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      playerSelect.value = String(currentIndex);
+      modeButtons.innerHTML = '';
+
+      // Avoid double audio if the opened reel has its own built-in Web Audio engine
+      if (p.hasOwnAudio && sMusicOn) setStudioMusic(false);
+
+      drawerListEl.querySelectorAll('.drawer-item').forEach(el => {
+        el.classList.toggle('active', Number(el.dataset.idx) === currentIndex);
+      });
+
+      if (p.modes && p.modes.length) {
+        p.modes.forEach((m, mi) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn' + (mi === 0 ? ' active' : '');
+          b.textContent = m.label;
+          b.addEventListener('click', () => {
+            modeButtons.querySelectorAll('.p-btn').forEach(x => x.classList.remove('active'));
+            b.classList.add('active');
+            if (m.python) showPythonCli(p);
+            else loadWebUrl(m.url, p.name);
+          });
+          modeButtons.appendChild(b);
+        });
+      }
+      loadWebUrl(p.url, p.name);
+    }
+
+    function closePlayer() {
+      playerOverlay.classList.remove('open');
+      document.body.style.overflow = '';
+      reelFrame.src = 'about:blank';
+      loaderOverlay.classList.remove('visible');
+      if (sMusicOn) setStudioMusic(false);
+    }
+
+    function openDrawer() { drawerBackdrop.classList.add('open'); }
+    function closeDrawer() { drawerBackdrop.classList.remove('open'); }
+
+    document.querySelectorAll('#categoryTabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#categoryTabs .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCategory = btn.dataset.cat;
+        renderGrid();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchTerm = e.target.value;
+      renderGrid();
+    });
+
+    document.getElementById('playFirstBtn').addEventListener('click', () => openPlayer(0));
+    document.getElementById('openIndexBtn').addEventListener('click', openDrawer);
+    document.getElementById('drawerFromPlayerBtn').addEventListener('click', openDrawer);
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+    drawerBackdrop.addEventListener('click', e => { if (e.target === drawerBackdrop) closeDrawer(); });
+
+    playerSelect.addEventListener('change', e => openPlayer(Number(e.target.value)));
+    document.getElementById('prevBtn').addEventListener('click', () => openPlayer(currentIndex - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => openPlayer(currentIndex + 1));
+    document.getElementById('closePlayerBtn').addEventListener('click', closePlayer);
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      if (!pyStage.classList.contains('visible')) {
+        const cur = reelFrame.src;
+        reelFrame.src = 'about:blank';
+        setTimeout(() => loadWebUrl(cur, PROJECTS[currentIndex].name), 40);
+      }
+    });
+
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      const el = document.getElementById('stageFrameWrap');
+      if (!document.fullscreenElement) el.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    });
+
+    window.addEventListener('keydown', e => {
+      if (!playerOverlay.classList.contains('open')) return;
+      if (document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'Escape') {
+        if (drawerBackdrop.classList.contains('open')) closeDrawer();
+        else closePlayer();
+      } else if (e.key === 'ArrowRight') {
+        openPlayer(currentIndex + 1);
+      } else if (e.key === 'ArrowLeft') {
+        openPlayer(currentIndex - 1);
+      } else if (e.key === 'r' || e.key === 'R') {
+        document.getElementById('restartBtn').click();
+      } else if (e.key === 'm' || e.key === 'M') {
+        setStudioMusic(!sMusicOn);
+      } else if (e.key === 'v' || e.key === 'V') {
+        setReelMode(!reelMode);
+      }
+    });
+
+    populateSelectAndDrawer();
+    renderGrid();
+  </script>
+</body>
+</html>

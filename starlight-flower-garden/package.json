@@ -1,0 +1,9 @@
+{
+  "name": "starlight-flower-garden",
+  "private": true,
+  "description": "A heart-shaped flower garden at night: flowers blink like fairy lights, butterflies fly above, the camera spirals down, and the flowers float into your photo. @abdulla_trzz",
+  "scripts": {
+    "start": "npx --yes serve -l 5173 ."
+  },
+  "author": "@abdulla_trzz"
+}

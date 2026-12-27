@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abdullah Beats & Code · Live Audio & MP4 Studio · @abdulla_trzz</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #04050a; color: #f5f3ff;
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    }
+    canvas#viz {
+      position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+    }
+    video#mediaVideo {
+      display: none;
+    }
+    .topbar {
+      position: fixed; top: 14px; left: 16px; right: 16px; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 14px; border-radius: 999px;
+      background: rgba(10, 12, 20, 0.8);
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      font: 600 12px ui-monospace, Consolas, monospace;
+      color: #fde68a; backdrop-filter: blur(10px);
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #22c55e; box-shadow: 0 0 10px #22c55e;
+    }
+    .controls {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 999px;
+      background: rgba(12, 14, 24, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff; font: 600 12.5px system-ui, sans-serif;
+      cursor: pointer; backdrop-filter: blur(10px);
+      transition: all 0.16s ease;
+    }
+    .btn:hover { background: rgba(251, 191, 36, 0.22); border-color: rgba(251, 191, 36, 0.6); }
+    .btn.primary {
+      background: linear-gradient(135deg, #f59e0b, #ec4899);
+      color: #07080d; border: none;
+      box-shadow: 0 6px 22px rgba(245, 158, 11, 0.35);
+    }
+    input[type="file"] { display: none; }
+    .vol-wrap {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(12, 14, 24, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+    }
+    .vol-wrap input { width: 70px; accent-color: #f59e0b; cursor: pointer; }
+
+    /* Center start prompt if AudioContext is suspended */
+    .start-cta {
+      position: fixed; inset: 0; z-index: 15;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    .start-cta button {
+      pointer-events: auto;
+      padding: 15px 28px; border-radius: 999px; border: none;
+      background: linear-gradient(135deg, #fbbf24, #f472b6);
+      color: #08090f; font: 700 15px system-ui, sans-serif;
+      cursor: pointer; letter-spacing: 0.02em;
+      box-shadow: 0 12px 44px rgba(251, 191, 36, 0.42);
+      transition: transform 0.18s;
+    }
+    .start-cta button:hover { transform: scale(1.05); }
+    .start-cta.hidden { display: none; }
+
+    /* Bottom track & credit bar */
+    .bottombar {
+      position: fixed; bottom: 14px; left: 18px; right: 18px; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; pointer-events: none;
+      font: 500 12px ui-monospace, Consolas, monospace;
+      color: rgba(255, 244, 224, 0.65);
+    }
+    .bottombar span { text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+  </style>
+</head>
+<body>
+  <canvas id="viz"></canvas>
+  <video id="mediaVideo" playsinline loop crossorigin="anonymous"></video>
+
+  <div class="topbar">
+    <div class="badge"><span class="dot" id="statusDot"></span><span id="trackLabel">ABDULLAH BEATS · 124 BPM SYNTH</span></div>
+    <div class="controls">
+      <button class="btn primary" id="playBtn" type="button">▶ Play Beat</button>
+      <label class="btn" title="Play any local MP3, WAV, or MP4 file with live beat visuals">
+        🎵 Load MP3 / MP4
+        <input id="mediaInput" type="file" accept="audio/*,video/mp4,video/webm" />
+      </label>
+      <button class="btn" id="synthModeBtn" type="button" style="display:none;">⚡ Built-in Beat</button>
+      <button class="btn" id="replayBtn" type="button">↺ Restart</button>
+      <div class="vol-wrap"><span>🔊</span><input id="volSlider" type="range" min="0" max="1" step="0.02" value="0.8" /></div>
+    </div>
+  </div>
+
+  <div class="start-cta" id="startCta">
+    <button id="bigPlayBtn" type="button">▶ Start Live Beat &amp; Audio Experience</button>
+  </div>
+
+  <div class="bottombar">
+    <span id="hintLabel">Drop any MP3 or MP4 file anywhere to sync the 1,800 embers &amp; halo to your track</span>
+    <span>@abdulla_trzz</span>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('viz');
+    const ctx = canvas.getContext('2d');
+    const mediaVideo = document.getElementById('mediaVideo');
+
+    let W = innerWidth, H = innerHeight, DPR = Math.min(devicePixelRatio || 1, 2);
+    function resize() {
+      W = innerWidth; H = innerHeight;
+      canvas.width = W * DPR; canvas.height = H * DPR;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    resize();
+    addEventListener('resize', resize);
+
+    // ---------------- Audio Engine (Built-in 124 BPM Synth + Custom MP3/MP4 Analyser) ----------------
+    let actx = null, masterGain = null, analyser = null, freqData = null;
+    let mediaSrcNode = null;
+    let mode = 'synth'; // 'synth' | 'media'
+    let playing = false;
+    let bpm = 124;
+    let stepInterval = null;
+    let stepNum = 0;
+    let beatEnergy = 0;
+    let shockwaves = [];
+    let startTime = performance.now();
+
+    function ensureAudio() {
+      if (!actx) {
+        actx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = actx.createGain();
+        masterGain.gain.value = parseFloat(document.getElementById('volSlider').value);
+        analyser = actx.createAnalyser();
+        analyser.fftSize = 256;
+        analyser.smoothingTimeConstant = 0.78;
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+        masterGain.connect(analyser);
+        analyser.connect(actx.destination);
+      }
+      if (actx.state === 'suspended') actx.resume();
+    }
+
+    // Procedural Drum + Bass + Synth Arp (synced to visuals!)
+    const BASS_NOTES = [55.0, 55.0, 65.41, 73.42, 55.0, 55.0, 82.41, 73.42];
+    const ARP_NOTES  = [220, 261.63, 329.63, 440, 392, 329.63, 293.66, 329.63, 220, 329.63, 440, 523.25, 440, 392, 329.63, 261.63];
+
+    function triggerKick(now) {
+      const osc = actx.createOscillator();
+      const g = actx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(140, now);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.14);
+      g.gain.setValueAtTime(0.9, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+      osc.connect(g); g.connect(masterGain);
+      osc.start(now); osc.stop(now + 0.36);
+      beatEnergy = 1.0;
+      shockwaves.push({ r: 28, alpha: 0.95, speed: 520 });
+    }
+
+    function triggerSnare(now) {
+      const len = Math.floor(actx.sampleRate * 0.16);
+      const buf = actx.createBuffer(1, len, actx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+      const src = actx.createBufferSource(); src.buffer = buf;
+      const filt = actx.createBiquadFilter(); filt.type = 'highpass'; filt.frequency.value = 1100;
+      const g = actx.createGain(); g.gain.value = 0.42;
+      src.connect(filt); filt.connect(g); g.connect(masterGain);
+      src.start(now);
+      beatEnergy = Math.max(beatEnergy, 0.72);
+    }
+
+    function triggerHat(now, open = false) {
+      const len = Math.floor(actx.sampleRate * (open ? 0.14 : 0.045));
+      const buf = actx.createBuffer(1, len, actx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.3));
+      const src = actx.createBufferSource(); src.buffer = buf;
+      const filt = actx.createBiquadFilter(); filt.type = 'highpass'; filt.frequency.value = 6500;
+      const g = actx.createGain(); g.gain.value = open ? 0.18 : 0.11;
+      src.connect(filt); filt.connect(g); g.connect(masterGain);
+      src.start(now);
+    }
+
+    function triggerBass(now, freq) {
+      const osc = actx.createOscillator();
+      const filt = actx.createBiquadFilter();
+      const g = actx.createGain();
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, now);
+      filt.type = 'lowpass'; filt.frequency.setValueAtTime(420, now);
+      filt.frequency.exponentialRampToValueAtTime(140, now + 0.28);
+      g.gain.setValueAtTime(0.32, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+      osc.connect(filt); filt.connect(g); g.connect(masterGain);
+      osc.start(now); osc.stop(now + 0.34);
+    }
+
+    function triggerArp(now, freq) {
+      const osc = actx.createOscillator();
+      const g = actx.createGain();
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.14, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(g); g.connect(masterGain);
+      osc.start(now); osc.stop(now + 0.26);
+    }
+
+    function synthStep() {
+      if (!playing || mode !== 'synth' || !actx) return;
+      const now = actx.currentTime;
+      const s16 = stepNum % 16;
+      if (s16 % 4 === 0) triggerKick(now);
+      if (s16 === 4 || s16 === 12) triggerSnare(now);
+      if (s16 % 2 === 1) triggerHat(now, s16 === 14);
+      if (s16 % 2 === 0) triggerBass(now, BASS_NOTES[Math.floor(stepNum / 4) % BASS_NOTES.length]);
+      triggerArp(now, ARP_NOTES[stepNum % ARP_NOTES.length]);
+      stepNum++;
+    }
+
+    const playBtn = document.getElementById('playBtn');
+    const startCta = document.getElementById('startCta');
+    const trackLabel = document.getElementById('trackLabel');
+    const synthModeBtn = document.getElementById('synthModeBtn');
+
+    function startPlayback() {
+      ensureAudio();
+      playing = true;
+      startCta.classList.add('hidden');
+      playBtn.textContent = '⏸ Pause';
+      if (mode === 'synth') {
+        clearInterval(stepInterval);
+        synthStep();
+        stepInterval = setInterval(synthStep, (60 / bpm / 4) * 1000);
+      } else {
+        mediaVideo.play().catch(() => {});
+      }
+    }
+
+    function pausePlayback() {
+      playing = false;
+      playBtn.textContent = '▶ Play';
+      clearInterval(stepInterval);
+      if (mode === 'media') mediaVideo.pause();
+    }
+
+    playBtn.addEventListener('click', () => playing ? pausePlayback() : startPlayback());
+    document.getElementById('bigPlayBtn').addEventListener('click', startPlayback);
+    document.getElementById('replayBtn').addEventListener('click', () => {
+      startTime = performance.now();
+      stepNum = 0;
+      if (mode === 'media') { mediaVideo.currentTime = 0; mediaVideo.play().catch(() => {}); }
+      if (!playing) startPlayback();
+    });
+    document.getElementById('volSlider').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      if (masterGain) masterGain.gain.value = v;
+      mediaVideo.volume = v;
+    });
+
+    function loadMediaFile(file) {
+      if (!file) return;
+      ensureAudio();
+      clearInterval(stepInterval);
+      mode = 'media';
+      synthModeBtn.style.display = 'inline-flex';
+      const url = URL.createObjectURL(file);
+      mediaVideo.src = url;
+      if (!mediaSrcNode) {
+        mediaSrcNode = actx.createMediaElementSource(mediaVideo);
+        mediaSrcNode.connect(masterGain);
+      }
+      trackLabel.textContent = `PLAYING · ${file.name.slice(0, 32).toUpperCase()}`;
+      startTime = performance.now();
+      startPlayback();
+    }
+
+    document.getElementById('mediaInput').addEventListener('change', e => loadMediaFile(e.target.files[0]));
+    synthModeBtn.addEventListener('click', () => {
+      mediaVideo.pause();
+      mode = 'synth';
+      synthModeBtn.style.display = 'none';
+      trackLabel.textContent = 'ABDULLAH BEATS · 124 BPM SYNTH';
+      startPlayback();
+    });
+
+    // Drag & drop MP3/MP4 directly onto the page
+    addEventListener('dragover', e => e.preventDefault());
+    addEventListener('drop', e => {
+      e.preventDefault();
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) loadMediaFile(e.dataTransfer.files[0]);
+    });
+
+    // ---------------- Visuals: 1,800 Embers + Radial 24-Ray Halo + Terminal + Code + Kinetic Words ----------------
+    const EMBER_COUNT = 1400;
+    const embers = Array.from({ length: EMBER_COUNT }, () => ({
+      x: Math.random() * 1920,
+      y: Math.random() * 1080,
+      vx: (Math.random() - 0.5) * 0.7,
+      vy: -(0.4 + Math.random() * 1.9),
+      sz: 1 + Math.random() * 2.5,
+      ph: Math.random() * Math.PI * 2
+    }));
+
+    const TERM_LINES = [
+      '>>> abdullah.awaken()',
+      '[ok] radial_halo(rays=24)',
+      '[ok] audio_engine(mode="live_beat")',
+      '[ok] embers(count=1400, glow="gold")',
+      '[ok] studio.ready(author="@abdulla_trzz")'
+    ];
+    const CODE_LINES = [
+      '# Abdullah Beats & Code · abdullah.py',
+      'def beat_sync(energy, halo):',
+      '    halo.rotate(speed=0.45 + energy)',
+      '    embers.burst(power=energy * 2.4)',
+      '    return render_frame("@abdulla_trzz")'
+    ];
+    const KINETIC = ['RISE', 'BEYOND', 'EVERY', 'LIMIT', 'CODE', 'MOTION', 'SOUND', 'ABDULLA'];
+
+    let prevBass = 0;
+
+    function render(now) {
+      const t = (now - startTime) / 1000;
+
+      // Read live FFT audio energy (works for BOTH built-in synth AND uploaded MP3/MP4!)
+      let bass = 0, mid = 0;
+      if (analyser && freqData && playing) {
+        analyser.getByteFrequencyData(freqData);
+        for (let i = 0; i < 10; i++) bass += freqData[i];
+        bass /= (10 * 255);
+        for (let i = 10; i < 48; i++) mid += freqData[i];
+        mid /= (38 * 255);
+        if (mode === 'media' && bass > 0.68 && bass - prevBass > 0.11) {
+          shockwaves.push({ r: 30, alpha: 0.9, speed: 560 });
+        }
+        prevBass = bass;
+        beatEnergy = Math.max(beatEnergy * 0.9, bass);
+      } else {
+        beatEnergy *= 0.92;
+      }
+
+      // Background
+      ctx.fillStyle = '#04050a';
+      ctx.fillRect(0, 0, W, H);
+
+      // If user loaded an MP4 video, blend it cleanly inside a glowing cinematic band!
+      if (mode === 'media' && mediaVideo.videoWidth > 0 && !mediaVideo.paused) {
+        const vw = mediaVideo.videoWidth, vh = mediaVideo.videoHeight;
+        const scale = Math.max(W / vw, H / vh);
+        const dw = vw * scale, dh = vh * scale;
+        ctx.save();
+        ctx.globalAlpha = 0.62 + beatEnergy * 0.22;
+        ctx.drawImage(mediaVideo, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        ctx.restore();
+        const grad = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, Math.max(W, H) * 0.7);
+        grad.addColorStop(0, 'rgba(4,5,10,0.2)');
+        grad.addColorStop(1, 'rgba(4,5,10,0.82)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        const bg = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, Math.max(W, H) * 0.65);
+        bg.addColorStop(0, `rgba(${Math.round(55 + beatEnergy * 60)}, ${Math.round(28 + beatEnergy * 24)}, 14, 0.55)`);
+        bg.addColorStop(1, '#04050a');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      const cx = W / 2, cy = H / 2;
+      const baseR = Math.min(W, H) * 0.21;
+
+      // Rotating 24-Ray Golden Radial Halo
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.32 + beatEnergy * 0.14);
+      const rays = 24;
+      for (let i = 0; i < rays; i++) {
+        const a = (i / rays) * Math.PI * 2;
+        const binVal = (freqData && playing) ? freqData[(i * 2) % 64] / 255 : 0.25 + 0.15 * Math.sin(t * 3 + i);
+        const rIn = baseR * 0.72;
+        const rOut = baseR * (1.06 + (i % 2 === 0 ? 0.22 : 0.12) + binVal * 0.45 + beatEnergy * 0.18);
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a - 0.045) * rIn, Math.sin(a - 0.045) * rIn);
+        ctx.lineTo(Math.cos(a + 0.03) * rOut, Math.sin(a + 0.03) * rOut);
+        ctx.lineTo(Math.cos(a + 0.045) * rIn, Math.sin(a + 0.045) * rIn);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(251, 191, 36, ${(0.28 + binVal * 0.55).toFixed(2)})`;
+        ctx.fill();
+      }
+      // Inner golden rings
+      ctx.strokeStyle = `rgba(253, 224, 71, ${(0.45 + beatEnergy * 0.4).toFixed(2)})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(0, 0, baseR * 0.72, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(0, 0, baseR * 0.54, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      // Live Circular FFT Spectrum Ring
+      if (freqData && playing) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        const bars = 72;
+        for (let i = 0; i < bars; i++) {
+          const ang = (i / bars) * Math.PI * 2 - Math.PI / 2;
+          const v = freqData[i % freqData.length] / 255;
+          const r0 = baseR * 0.76;
+          const r1 = r0 + v * (baseR * 0.75);
+          ctx.strokeStyle = `hsla(${38 + v * 280}, 95%, 64%, ${(0.35 + v * 0.65).toFixed(2)})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * r0, Math.sin(ang) * r0);
+          ctx.lineTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Center Kinetic Word synced to beat
+      const wordIdx = Math.floor(t * (bpm / 120)) % KINETIC.length;
+      ctx.save();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const fontSize = Math.round(Math.min(W, H) * (0.068 + beatEnergy * 0.016));
+      ctx.font = `800 ${fontSize}px 'Space Grotesk', system-ui, sans-serif`;
+      ctx.fillStyle = '#fff8e7';
+      ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 22 + beatEnergy * 24;
+      ctx.fillText(KINETIC[wordIdx], cx, cy);
+      ctx.restore();
+
+      // Expanding Beat Shockwaves
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += sw.speed * 0.016;
+        sw.alpha -= 0.028;
+        if (sw.alpha <= 0) { shockwaves.splice(i, 1); continue; }
+        ctx.strokeStyle = `rgba(251, 191, 36, ${sw.alpha.toFixed(2)})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 1,400 Flowing Golden Embers
+      for (const e of embers) {
+        const boost = 1 + beatEnergy * 3.8;
+        e.x += (e.vx + Math.sin(t * 1.4 + e.ph) * 0.6) * boost;
+        e.y += e.vy * boost;
+        if (e.y < -10) { e.y = H + 10; e.x = Math.random() * W; }
+        if (e.x < -10) e.x = W + 10;
+        if (e.x > W + 10) e.x = -10;
+        const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 5 + e.ph)) + beatEnergy * 0.2;
+        ctx.fillStyle = `rgba(253, 200, 92, ${Math.min(1, alpha).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(e.x % W, e.y, e.sz * (1 + beatEnergy * 0.45), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Floating Compact Terminal + Code Panels (left & right on wide screens, top/bottom on vertical Reel View)
+      const isNarrow = W < 680;
+      const pw = isNarrow ? Math.min(W - 28, 360) : 330;
+      const ph = 124;
+      const tx = isNarrow ? (W - pw) / 2 : 20;
+      const ty = isNarrow ? 72 : H - ph - 48;
+      drawGlassPanel(tx, ty, pw, ph, 'abdullah — terminal', TERM_LINES, t, '#4ade80');
+
+      if (!isNarrow) {
+        drawGlassPanel(W - pw - 20, H - ph - 48, pw, ph, 'abdullah.py', CODE_LINES, t - 1.5, '#93c5fd');
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    function drawGlassPanel(x, y, w, h, title, lines, t, accent) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(10, 12, 20, 0.72)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, 12); ctx.fill(); ctx.stroke();
+
+      // Title bar dots
+      ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => {
+        ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x + 14 + i * 13, y + 14, 3.6, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.font = '600 10.5px ui-monospace, Consolas, monospace';
+      ctx.fillText(title, x + 56, y + 17.5);
+
+      ctx.font = '11px ui-monospace, Consolas, monospace';
+      const totalChars = Math.max(0, Math.floor((t % 12) * 38));
+      let rem = totalChars;
+      for (let i = 0; i < lines.length; i++) {
+        const str = lines[i].slice(0, Math.max(0, rem));
+        rem -= lines[i].length;
+        ctx.fillStyle = i === 0 ? accent : 'rgba(236, 240, 255, 0.85)';
+        ctx.fillText(str, x + 12, y + 39 + i * 16.5);
+      }
+      ctx.restore();
+    }
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>

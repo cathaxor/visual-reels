@@ -1,0 +1,9 @@
+{
+  "name": "apology-text-portrait",
+  "private": true,
+  "description": "A portrait written only with \"sorry\" in Indian and foreign languages. Move the mouse to colour it. @abdulla_trzz",
+  "scripts": {
+    "start": "npx --yes serve -l 5173 ."
+  },
+  "author": "@abdulla_trzz"
+}

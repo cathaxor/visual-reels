@@ -1,0 +1,9 @@
+{
+  "name": "four-seasons-tree",
+  "private": true,
+  "description": "One tree, four seasons: a three.js tree that grows from its roots and lives through the year. @abdulla_trzz",
+  "scripts": {
+    "start": "npx --yes serve -l 5173 ."
+  },
+  "author": "@abdulla_trzz"
+}
