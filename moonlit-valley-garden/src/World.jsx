@@ -64,10 +64,22 @@ function Sun({ mapSize }) {
 
 const FX = new URLSearchParams(window.location.search).get('fx') !== '0' // ?fx=0 turns off post effects (debugging)
 
-export default function World({ quality = 'high' }) {
+function ReadySignal({ onReady }) {
+  const fired = useRef(0)
+  useFrame(() => {
+    if (fired.current < 2) {
+      fired.current += 1
+      if (fired.current === 2 && onReady) onReady()
+    }
+  })
+  return null
+}
+
+export default function World({ quality = 'high', onReady }) {
   const q = QUALITY[quality] || QUALITY.high
   return (
     <>
+      <ReadySignal onReady={onReady} />
       <Clock />
       <SpriteScale />
       <fog attach="fog" args={[FOG.color, FOG.near, FOG.far]} />
